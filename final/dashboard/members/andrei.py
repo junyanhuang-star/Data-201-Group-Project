@@ -292,6 +292,11 @@ def room_profile_figure(view_type):
         + " bath / "
         + df["sqft_band"]
     )
+    # Include the most common room and square-footage profile in the visible
+    # category label so the percentage is understandable without hovering.
+    # A single-line label prevents the rent-band and profile text from
+    # overlapping when Plotly renders the category axis.
+    df["display_label"] = df["rent_band"] + " | " + df["profile"]
 
     if view_type == "percent":
         x_values = df["combination_percent"]
@@ -306,7 +311,7 @@ def room_profile_figure(view_type):
 
     fig = go.Figure(go.Bar(
         x=x_values,
-        y=df["rent_band"],
+        y=df["display_label"],
         orientation="h",
         marker_color=theme.BLUE,
         text=text,
@@ -320,7 +325,12 @@ def room_profile_figure(view_type):
         ),
     ))
     fig.update_xaxes(title=x_title, ticksuffix="%" if view_type == "percent" else "")
-    fig.update_yaxes(categoryorder="array", categoryarray=list(df["rent_band"]))
+    fig.update_yaxes(
+        categoryorder="array",
+        categoryarray=list(df["display_label"]),
+        title="Rent band | most common profile",
+    )
+    fig.update_layout(margin={"l": 300})
     return theme.style(fig, "Most common room and square-footage profile by rent band", height=700)
 
 
